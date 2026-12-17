@@ -1,0 +1,46 @@
+resources:
+  jobs:
+    dvf_idf:
+      name: dvf-lakehouse-idf
+      # Les DVF sont publiées deux fois par an (avril, octobre) : un passage mensuel suffit.
+      # En pause par défaut pour ménager le quota de la Free Edition.
+      schedule:
+        quartz_cron_expression: "0 0 6 5 * ?"
+        timezone_id: Europe/Paris
+        pause_status: PAUSED
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: defaut
+          spec:
+            client: "2"
+            dependencies:
+              - ../dist/*.whl
+      parameters:
+        - name: catalogue
+          default: ${var.catalogue}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: ingestion
+          environment_key: defaut
+          spark_python_task:
+            python_file: ../src/jobs/ingestion.py
+            parameters: ["--catalogue", "{{job.parameters.catalogue}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: bronze
+          depends_on: [{task_key: ingestion}]
+          environment_key: defaut
+          spark_python_task:
+            python_file: ../src/jobs/bronze.py
+            parameters: ["--catalogue", "{{job.parameters.catalogue}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: argent
+          depends_on: [{task_key: bronze}]
+          environment_key: defaut
+          spark_python_task:
+            python_file: ../src/jobs/argent.py
+            parameters: ["--catalogue", "{{job.parameters.catalogue}}", "--schema", "{{job.parameters.schema}}"]
+        - task_key: or
+          depends_on: [{task_key: argent}]
+          environment_key: defaut
+          spark_python_task:
+            python_file: ../src/jobs/or.py
+            parameters: ["--catalogue", "{{job.parameters.catalogue}}", "--schema", "{{job.parameters.schema}}"]

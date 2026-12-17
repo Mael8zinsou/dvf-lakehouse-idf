@@ -1,0 +1,24 @@
+# Bundle Databricks : déploie le paquet dvf (wheel) et le job bronze -> argent -> or.
+# Cible Free Edition : calcul serverless uniquement, catalogue "workspace".
+bundle:
+  name: dvf-lakehouse-idf
+
+variables:
+  catalogue:
+    default: workspace
+  schema:
+    default: dvf
+
+artifacts:
+  dvf:
+    type: whl
+    path: .
+    build: python -m pip wheel --no-deps -w dist .
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true

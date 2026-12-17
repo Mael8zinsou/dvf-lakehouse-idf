@@ -1,0 +1,27 @@
+[project]
+name = "dvf-lakehouse-idf"
+version = "0.1.0"
+description = "Prix du m² en Île-de-France à partir des DVF : lakehouse Databricks bronze, argent, or."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pyspark==3.5.3", "pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["dvf*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
