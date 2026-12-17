@@ -5,7 +5,7 @@ de Paris), pour un appartement ou une maison, et combien de m² on achète avec
 300 000 € ? Le projet répond à partir des **Demandes de valeurs foncières (DVF)**
 publiées par la DGFiP, avec un lakehouse Databricks en trois couches.
 
-> Carte publiée : à venir (GitHub Pages).
+> Carte publiée : [mael8zinsou.github.io/dvf](https://mael8zinsou.github.io/dvf/)
 
 ## Architecture
 
@@ -57,7 +57,9 @@ ruff check . && pytest -q
 
 1. Créer la variable `DATABRICKS_HOST` et le secret `DATABRICKS_TOKEN` du dépôt (Actions).
 2. Lancer le workflow « Ingestion et calcul » : il télécharge les DVF, les dépose
-   dans le volume, déploie le bundle et lance le job bronze, argent, or.
+   dans le volume, déploie le bundle, lance le job bronze, argent, or, puis publie
+   l'export JSON sur la carte du portfolio si les chiffres ont changé
+   (secret `PORTFOLIO_TOKEN` : jeton à grain fin limité au dépôt du portfolio, Contents en écriture).
 
 Pourquoi l'ingestion passe par GitHub : dans la Free Edition, l'accès internet sortant
 est limité à des domaines de confiance. Testé le 17/12/2026 : github.com et pypi.org

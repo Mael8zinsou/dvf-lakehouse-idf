@@ -48,3 +48,27 @@ jobs:
         run: |
           databricks bundle deploy -t dev
           databricks bundle run -t dev dvf_idf
+
+      # Publie l'export de la couche or sur la carte du portfolio (mael8zinsou.github.io/dvf/).
+      # Il faut le secret PORTFOLIO_TOKEN : jeton à grain fin, dépôt mael8zinsou.github.io,
+      # permission Contents en lecture et écriture.
+      - name: Récupérer l'export JSON
+        run: databricks fs cp --overwrite dbfs:/Volumes/workspace/dvf/brut/export/prix_idf.json prix_idf.json
+
+      - name: Publier sur le portfolio
+        env:
+          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
+        run: |
+          if [ -z "$PORTFOLIO_TOKEN" ]; then echo "PORTFOLIO_TOKEN absent : publication sautée."; exit 0; fi
+          git clone --depth 1 "https://x-access-token:${PORTFOLIO_TOKEN}@github.com/Mael8zinsou/mael8zinsou.github.io" portfolio
+          # On compare sans l'horodatage : pas de commit si les chiffres n'ont pas bougé.
+          if cmp -s <(jq -S 'del(.genere_le)' prix_idf.json) <(jq -S 'del(.genere_le)' portfolio/dvf/data/prix_idf.json); then
+            echo "Données inchangées, rien à publier."; exit 0
+          fi
+          cp prix_idf.json portfolio/dvf/data/prix_idf.json
+          cd portfolio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dvf/data/prix_idf.json
+          git commit -m "Carte DVF : données mises à jour par le pipeline (run ${GITHUB_RUN_ID})"
+          git push
