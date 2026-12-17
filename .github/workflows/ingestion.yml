@@ -1,0 +1,50 @@
+name: Ingestion et calcul
+
+# Télécharge les DVF IDF, les dépose dans le volume Unity Catalog, puis déploie
+# le bundle et lance le job bronze -> argent -> or.
+# Les DVF sont livrées deux fois par an (avril, octobre) : lancement manuel.
+on:
+  workflow_dispatch:
+    inputs:
+      telecharger:
+        description: "Télécharger et déposer les fichiers DVF"
+        type: boolean
+        default: true
+
+jobs:
+  ingestion-et-calcul:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      VOLUME: dbfs:/Volumes/workspace/dvf/brut
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: databricks/setup-cli@main
+
+      - name: Télécharger les DVF (2021-2025, 8 départements)
+        if: inputs.telecharger
+        run: |
+          for annee in 2021 2022 2023 2024 2025; do
+            mkdir -p brut/$annee
+            for dep in 75 77 78 91 92 93 94 95; do
+              curl -fsSL --retry 3 -o brut/$annee/$dep.csv.gz \
+                "https://files.data.gouv.fr/geo-dvf/latest/csv/$annee/departements/$dep.csv.gz"
+            done
+          done
+          du -sh brut
+
+      - name: Déposer dans le volume
+        if: inputs.telecharger
+        run: |
+          databricks schemas create dvf workspace 2>/dev/null || true
+          databricks volumes create workspace dvf brut MANAGED 2>/dev/null || true
+          databricks fs cp -r --overwrite brut "$VOLUME"
+
+      - name: Déployer et lancer le job
+        run: |
+          databricks bundle deploy -t dev
+          databricks bundle run -t dev dvf_idf

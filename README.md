@@ -11,7 +11,7 @@ publiées par la DGFiP, avec un lakehouse Databricks en trois couches.
 
 ```
 data.gouv.fr (DVF géolocalisées, 2021-2025, 8 départements)
-   │  tâche ingestion (ou workflow GitHub si l'accès sortant est fermé)
+   │  workflow GitHub (la Free Edition ne joint pas data.gouv.fr)
    ▼
 Volume Unity Catalog  /Volumes/workspace/dvf/brut/{année}/{dép}.csv.gz
    │  bronze : fichiers tels quels, typés, provenance (_fichier, _ingere_le)
@@ -56,7 +56,12 @@ ruff check . && pytest -q
 ## Déployer sur Databricks (Free Edition)
 
 1. Créer les secrets `DATABRICKS_HOST` et `DATABRICKS_TOKEN` du dépôt.
-2. Lancer le workflow « Déploiement Databricks » (option : lancer le job).
+2. Lancer le workflow « Ingestion et calcul » : il télécharge les DVF, les dépose
+   dans le volume, déploie le bundle et lance le job bronze, argent, or.
+
+Pourquoi l'ingestion passe par GitHub : dans la Free Edition, l'accès internet sortant
+est limité à des domaines de confiance. Testé le 17/12/2026 : github.com et pypi.org
+répondent, data.gouv.fr non (résolution DNS refusée).
 
 ## Source et licence des données
 

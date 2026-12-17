@@ -2,12 +2,8 @@ resources:
   jobs:
     dvf_idf:
       name: dvf-lakehouse-idf
-      # Les DVF sont publiées deux fois par an (avril, octobre) : un passage mensuel suffit.
-      # En pause par défaut pour ménager le quota de la Free Edition.
-      schedule:
-        quartz_cron_expression: "0 0 6 5 * ?"
-        timezone_id: Europe/Paris
-        pause_status: PAUSED
+      # Lancé par le workflow GitHub « Ingestion et calcul » après le dépôt des fichiers :
+      # la Free Edition ne peut pas joindre data.gouv.fr (testé le 17/12/2026).
       max_concurrent_runs: 1
       environments:
         - environment_key: defaut
@@ -21,13 +17,7 @@ resources:
         - name: schema
           default: ${var.schema}
       tasks:
-        - task_key: ingestion
-          environment_key: defaut
-          spark_python_task:
-            python_file: ../src/jobs/ingestion.py
-            parameters: ["--catalogue", "{{job.parameters.catalogue}}", "--schema", "{{job.parameters.schema}}"]
         - task_key: bronze
-          depends_on: [{task_key: ingestion}]
           environment_key: defaut
           spark_python_task:
             python_file: ../src/jobs/bronze.py
