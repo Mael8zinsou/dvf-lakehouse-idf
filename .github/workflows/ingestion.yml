@@ -15,7 +15,7 @@ jobs:
   ingestion-et-calcul:
     runs-on: ubuntu-latest
     env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       VOLUME: dbfs:/Volumes/workspace/dvf/brut
     steps:

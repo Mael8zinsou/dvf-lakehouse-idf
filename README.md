@@ -55,7 +55,7 @@ ruff check . && pytest -q
 
 ## Déployer sur Databricks (Free Edition)
 
-1. Créer les secrets `DATABRICKS_HOST` et `DATABRICKS_TOKEN` du dépôt.
+1. Créer la variable `DATABRICKS_HOST` et le secret `DATABRICKS_TOKEN` du dépôt (Actions).
 2. Lancer le workflow « Ingestion et calcul » : il télécharge les DVF, les dépose
    dans le volume, déploie le bundle et lance le job bronze, argent, or.
 
