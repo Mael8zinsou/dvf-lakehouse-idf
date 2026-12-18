@@ -5,7 +5,7 @@ de Paris), pour un appartement ou une maison, et combien de m² on achète avec
 300 000 € ? Le projet répond à partir des **Demandes de valeurs foncières (DVF)**
 publiées par la DGFiP, avec un lakehouse Databricks en trois couches.
 
-> Carte publiée : [mael8zinsou.github.io/dvf](https://mael8zinsou.github.io/dvf/)
+> Carte publiée : [en français](https://mael8zinsou.github.io/dvf/) · [in English](https://mael8zinsou.github.io/en/dvf/)
 
 ## Architecture
 
