@@ -65,6 +65,29 @@ Pourquoi l'ingestion passe par GitHub : dans la Free Edition, l'accès internet 
 est limité à des domaines de confiance. Testé le 17/12/2026 : github.com et pypi.org
 répondent, data.gouv.fr non (résolution DNS refusée).
 
+## La couche or dans BigQuery
+
+La même couche or est aussi chargée dans **BigQuery** (dataset `dvf`, région UE), pour être
+interrogée en SQL et branchée sur Looker Studio. La source est l'export publié de la carte :
+il contient toute la couche or et aucune adresse, donc rien de sensible ne quitte Databricks.
+
+| Table ou vue | Contenu | Optimisation |
+|---|---|---|
+| `prix_commune` | médiane, quartiles, volumes par commune, type de bien et année | partitionnée par `annee` (plage entière), regroupée par `code_departement`, `type_local` |
+| `evolution` | évolution 2021-2025 quand les deux années sont fiables | |
+| `communes` | centre de chaque commune et arrondissement (latitude, longitude) | |
+| `v_carte`, `v_evolution` | jointures prêtes pour Looker Studio (champ `lat_long`), rang dans le département | vues |
+
+```bash
+# Dans Cloud Shell, avec un projet GCP (le bac à sable BigQuery sans facturation suffit)
+git clone https://github.com/Mael8zinsou/dvf-lakehouse-idf && cd dvf-lakehouse-idf
+bash bigquery/charger.sh <id du projet>
+```
+
+Requêtes d'exemple (fenêtres, `QUALIFY`, élagage de partitions) : [`bigquery/requetes.sql`](bigquery/requetes.sql).
+Centres des communes calculés depuis les contours de [france-geojson](https://github.com/gregoiredavid/france-geojson)
+et, pour les arrondissements, de [click_that_hood](https://github.com/codeforgermany/click_that_hood).
+
 ## Source et licence des données
 
 DVF géolocalisées, DGFiP et Etalab, [data.gouv.fr](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/),

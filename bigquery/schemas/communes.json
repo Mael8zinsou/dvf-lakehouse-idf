@@ -1,0 +1,22 @@
+[
+  {
+    "name": "code_commune",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "nom",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "latitude",
+    "type": "FLOAT64",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "longitude",
+    "type": "FLOAT64",
+    "mode": "REQUIRED"
+  }
+]
