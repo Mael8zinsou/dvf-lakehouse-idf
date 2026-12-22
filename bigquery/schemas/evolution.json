@@ -1,0 +1,59 @@
+[
+  {
+    "name": "code_departement",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Département (75, 77, 78, 91, 92, 93, 94, 95)"
+  },
+  {
+    "name": "code_commune",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Code INSEE de la commune (arrondissement à Paris)"
+  },
+  {
+    "name": "nom_commune",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "type_local",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "periode",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "median_debut",
+    "type": "FLOAT64",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "median_fin",
+    "type": "FLOAT64",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "evolution_pct",
+    "type": "FLOAT64",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "n_ventes",
+    "type": "INT64",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "fiabilite",
+    "type": "STRING",
+    "mode": "REQUIRED"
+  },
+  {
+    "name": "m2_pour_budget",
+    "type": "FLOAT64",
+    "mode": "NULLABLE"
+  }
+]
